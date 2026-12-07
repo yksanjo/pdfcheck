@@ -244,7 +244,19 @@ fn scan_site(start: &str) -> (Vec<Finding>, String, Vec<String>) {
         }
         visited += 1;
         std::thread::sleep(Duration::from_millis(DELAY_MS));
-        let resp = match agent.get(u.as_str()).call() { Ok(r) => r, Err(_) => continue };
+        let resp = match agent.get(u.as_str()).call() {
+            Ok(r) => r,
+            Err(e) => {
+                if visited == 1 {
+                    let why = match &e {
+                        ureq::Error::Status(c, _) => format!("the site answered with an error (HTTP {c}), which often means it blocks automated visitors"),
+                        _ => "the site could not be reached".to_string(),
+                    };
+                    return (vec![], format!("{start} (could not be checked)"), vec![format!("The first page could not be fetched: {why}. Nothing was checked, so this says nothing about the site's PDFs. Try again later, or save the PDFs to a folder and run pdfcheck on the folder.")]);
+                }
+                continue;
+            }
+        };
         let ctype = resp.content_type().to_lowercase();
         if !ctype.contains("html") { continue; }
         let mut body = String::new();
@@ -305,7 +317,7 @@ fn lines(f: &[Finding], source: &str, notes: &[String]) -> Vec<(String, String)>
     let mut v = vec![("h1".into(), "PDF accessibility structure report".into())];
     v.push(("p".into(), format!("Checked: {source}")));
     if total == 0 {
-        v.push(("p".into(), "No PDFs were found.".into()));
+        if !source.contains("could not be checked") { v.push(("p".into(), "No PDFs were found.".into())); }
     } else {
         v.push(("p".into(), format!("{total} PDFs found. {read} could be read. {clean} of those passed every structural check. {} had at least one problem. {unread} could not be read by this tool and need checking by hand.", read - clean)));
         let mut hdr = false;
