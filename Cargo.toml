@@ -1,6 +1,6 @@
 [package]
 name = "pdfcheck"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "One command: point it at a website or a folder, get a one-page plain-English report on PDF accessibility structure"
 license = "MIT OR Apache-2.0"
@@ -11,7 +11,7 @@ keywords = ["pdf", "accessibility", "a11y", "wcag", "pdf-ua"]
 categories = ["command-line-utilities", "accessibility"]
 
 [dependencies]
-lopdf = "0.34"
+lopdf = "0.48"
 ureq = "2"
 url = "2"
 
